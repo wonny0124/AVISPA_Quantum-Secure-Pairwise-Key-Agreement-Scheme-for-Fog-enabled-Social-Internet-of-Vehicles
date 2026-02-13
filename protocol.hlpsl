@@ -1,0 +1,240 @@
+
+role role_V(V:agent,F:agent,CS:agent,Pcs:public_key,Key_set_V_CS:(symmetric_key) set,Key_set_CS_V:(symmetric_key) set,SND,RCV:channel(dy))
+played_by V
+def=
+	local
+
+State:nat,KEM,PUFv:hash_func,N1,N4,NNZZi,SKfv,SKvf,SKvcs,EZi,MMi,REi,Authi,VIDi,VPWi:text,CHi:text,ZZi:text,FIDj:text,TS1:text,Vvf:text,CCi:text,Vvcs:text,NN1:text,TS4:text,Vfv:text,Vcsv:text,TVIDi:text,NN4:text,H:hash_func,KKi:text,SKcsv:text,TS3:text,Key_2:symmetric_key,Key_1:symmetric_key
+	init
+
+State := 0
+	transition
+
+%%% Vehicle registration phase
+1. State=0 /\ RCV(start) =|> State':=1 
+/\ VIDi':=new()
+/\ VPWi':=new()
+/\ Key_1':=new() /\ Key_set_V_CS':=cons(Key_1',Key_set_V_CS) 
+/\ SND({VIDi'}_Key_1')
+
+2. State=1 /\ in(Key_2',Key_set_CS_V) /\ RCV({CHi'.ZZi'}_Key_2') =|> State':=2 /\ Key_set_CS_V':=delete(Key_2',Key_set_CS_V) 
+/\ REi':=PUFv(CHi')
+/\ Authi':=H(VIDi.VPWi.REi')
+/\ EZi':=xor(ZZi',H(REi'.VIDi.VPWi))
+
+
+%%% AKE
+/\ TS1':=new() 
+/\ NN1':=new() 
+/\ secret(NN1',sec_1,{V,F}) 
+/\ ZZi':=xor(EZi',H(REi'.VIDi.VPWi))
+/\ TVIDi':=xor(VIDi,H(NN1'.ZZi'.TS1'))
+/\ MMi':=new()
+/\ CCi':=KEM(MMi')
+/\ KKi':=H(MMi')
+/\ secret(KKi',sec_2,{V,CS}) 
+/\ SKvcs':=H(VIDi.ZZi'.NN1'.KKi')
+/\ Vvcs':=H(VIDi.SKvcs'.TS1')
+/\ witness(V,CS,auth_7,Vvcs')
+/\ NNZZi':= H(NN1'.ZZi')
+/\ Vvf':=H(TVIDi'.FIDj.NNZZi'.TS1') 
+/\ witness(V,F,auth_6,Vvf')  
+/\ N1':=xor(NN1',H(KKi'.ZZi'))
+/\ SND(TVIDi'.CCi'.Vvcs'.Vvf'.N1'.TS1')
+
+6. State=2 /\ RCV(TVIDi'.FIDj.Vcsv'.N4'.Vfv'.TS3'.TS4') =|> State':=3 
+/\ secret(KKi,sec_2,{V,CS}) 
+/\ secret(NN4',sec_3,{V,CS})
+
+/\ SKvf':=H(TVIDi'.FIDj.H(NN1.ZZi).TS4')
+/\ Vfv':=H(TVIDi'.SKvf'.TS4')
+
+/\ NN4':=xor(N4',H(KKi.SKvcs))
+/\ Vcsv':= H(VIDi.SKvcs.NN4'.TS3')
+
+end role
+
+
+role role_F(V:agent,F:agent,CS:agent,Pcs:public_key,Key_set_F_CS:(symmetric_key) set,Key_set_CS_F:(symmetric_key) set,SND,RCV:channel(dy))
+played_by F
+def=
+	local
+State:nat,PUFf:hash_func,N1,N2,N3,N4,NZj,SKfcs,SKfv,NNZZi,REj,EQj,FIDj:text,CHj:text,QQj:text,Vvf:text,TS2:text,Vfcs:text,CCi:text,Vvcs:text,TS1:text,NN2:text,Vcsf:text,ZZi:text,NN1:text,NN3:text,SKcsf:text,TS4:text,Vfv:text,Vcsv:text,TVIDi:text,NN4:text,H:hash_func,KKi:text,SKcsv:text,TS3:text,Key_2:symmetric_key,Key_1:symmetric_key
+	init
+State := 0
+	transition
+
+%%% Fog registration phase
+1. State=0 /\ RCV(start) =|> State':=1 /\ Key_1':=new() /\ Key_set_F_CS':=cons(Key_1',Key_set_F_CS) 
+/\ FIDj':=new()
+/\ SND({FIDj'}_Key_1')
+
+2. State=1 /\ in(Key_2',Key_set_CS_F) /\ RCV({CHj'.QQj'}_Key_2') =|> State':=2 /\ Key_set_CS_F':=delete(Key_2',Key_set_CS_F)
+/\ REj':=PUFf(CHj')
+/\ EQj':= xor(QQj',H(FIDj.REj'))
+
+
+%%% AKE
+3. State=2 /\ RCV(TVIDi'.CCi'.Vvcs'.Vvf'.N1'.TS1') =|> State':=3 
+/\ request(F,V,auth_6,Vvf') 
+/\ TS2':=new() 
+/\ NN2':=new() 
+/\ secret(NN2',sec_4,{F,CS}) 
+/\ REj':=PUFf(CHj)
+/\ QQj':= xor(EQj,H(FIDj.REj'))
+/\ Vfcs':=H(FIDj.Vvcs'.QQj'.NN2'.TS2')
+/\ witness(F,CS,auth_9,Vfcs') 
+/\ N2':=xor(NN2',H(QQj'.TS2'))
+/\ SND(TVIDi'.FIDj.CCi'.Vvcs'.Vfcs'.N1'.N2'.TS1'.TS2')
+
+
+5. State=3 /\ RCV(TVIDi'.FIDj.Vcsf'.N3'.NZj'.Vcsv'.N4'.TS3') =|> State':=4 
+/\ secret(NN3',sec_5,{F,CS}) 
+/\ secret(NN1,sec_1,{V,F}) 
+/\ secret(NN2,sec_4,{F,CS}) 
+/\ secret(KKi,sec_2,{V,CS}) 
+/\ secret(NN4,sec_3,{V,CS})
+
+/\ NN3':=xor(N3',H(NN2.QQj))
+/\ SKfcs':=H(FIDj.QQj.NN2.NN3'.TS3')
+/\ Vcsf':=H(FIDj.SKfcs'.TS3')
+
+/\ NNZZi':=xor(NZj',H(NN3'.SKfcs'))
+/\ Vvf':=H(TVIDi'.FIDj.NNZZi'.TS1) 
+
+/\ TS4':=new() 
+/\ SKfv':= H(TVIDi'.FIDj.NNZZi'.TS4')
+/\ Vfv':=H(TVIDi'.SKfv'.TS4')
+/\ witness(F,V,auth_8,Vfv') 
+/\ SND(TVIDi'.FIDj.Vcsv'.N4'.Vfv'.TS3'.TS4')
+
+end role
+
+
+
+role role_CS(V:agent,F:agent,CS:agent,Pcs:public_key,Key_set_F_CS:(symmetric_key) set,Key_set_CS_F:(symmetric_key) set,Key_set_V_CS:(symmetric_key) set,Key_set_CS_V:(symmetric_key) set,SND,RCV:channel(dy))
+played_by CS
+def=
+	local
+
+State:nat,KEM:hash_func,RRi,RRj,HQj,NZj,Zi,VIDi:text,N1,N2,N3,N4,NNZZi,MMi,FIDj:text,CHj:text,CHi:text,TS2:text,Vfcs:text,CCi:text,Vvcs:text,TS1:text,TS3:text,Vcsv:text,QQj:text,NN2:text,TVIDi:text,Vcsf:text,ZZi:text,NN1:text,NN3:text,SKcsf:text,NN4:text,H:hash_func,KKi:text,SKcsv:text,Key_4:symmetric_key,Key_3:symmetric_key,Key_2:symmetric_key,Key_1:symmetric_key
+	init
+
+State := 0
+	transition
+
+%%% Vehicle registration phase
+1. State=1 /\ in(Key_3',Key_set_V_CS) /\ RCV({VIDi'}_Key_3') =|> State':=2 /\ Key_set_V_CS':=delete(Key_3',Key_set_V_CS) 
+/\ CHi':=new() 
+/\ ZZi':=new() 
+/\ RRi':=new()
+/\ Zi':=xor(ZZi',H(RRi'.inv(Pcs)))
+/\ Key_4':=new() 
+/\ Key_set_CS_V':=cons(Key_4',Key_set_CS_V) 
+/\ SND({CHi'.ZZi'}_Key_4')
+
+%%% Fog registration phase
+1. State=0 /\ in(Key_1',Key_set_F_CS) /\ RCV({FIDj'}_Key_1') =|> State':=1 /\ Key_set_F_CS':=delete(Key_1',Key_set_F_CS) 
+/\ CHj':=new() 
+/\ QQj':=new() 
+/\ RRj':=new()
+/\ HQj':=xor(QQj',H(RRj'.inv(Pcs)))
+/\ Key_2':=new() 
+/\ Key_set_CS_F':=cons(Key_2',Key_set_CS_F) 
+/\ SND({CHj'.QQj'}_Key_2')
+
+
+
+%%% AKE
+4. State=2 /\ RCV(TVIDi'.FIDj.CCi'.Vvcs'.Vfcs'.N1'.N2'.TS1'.TS2') =|> State':=3 
+/\ secret(NN2',sec_4,{F,CS}) 
+/\ secret(KKi',sec_2,{V,CS}) 
+/\ secret(NN1',sec_1,{V,F}) 
+/\ ZZi':=xor(Zi,H(RRi.inv(Pcs)))
+/\ MMi':=KEM(CCi')
+/\ KKi':=H(MMi')
+/\ NN1':=xor(N1',H(KKi'.ZZi'))
+/\ VIDi':=xor(TVIDi',H(NN1'.ZZi'.TS1'))
+/\ SKcsv':=H(VIDi'.ZZi'.NN1'.KKi')
+/\ Vvcs':=H(VIDi'.SKcsv'.TS1')
+
+/\ QQj':=xor(HQj,H(RRj.inv(Pcs)))
+/\ NN2':=xor(N2',H(QQj'.TS2'))
+/\ Vfcs':= H(FIDj.Vvcs'.QQj'.NN2'.TS2')
+
+/\ TS3':=new() 
+/\ NN3':=new() 
+/\ secret(NN3',sec_5,{F,CS}) 
+/\ NN4':=new() 
+/\ secret(NN4',sec_3,{V,CS}) 
+
+/\ SKcsf':=H(FIDj.QQj'.NN2'.NN3'.TS3')
+/\ Vcsf':=H(FIDj.SKcsf'.TS3')
+/\ witness(CS,F,auth_11,Vcsf') 
+/\ N3':=xor(NN3',H(NN2'.QQj'))
+/\ NNZZi':=H(NN1'.ZZi')
+/\ NZj':=xor(NNZZi',H(NN3'.SKcsf'))
+/\ Vcsv':=H(VIDi'.SKcsv'.NN4'.TS3')
+/\ witness(CS,V,auth_10,Vcsv') 
+/\ N4':= xor(NN4',H(KKi'.SKcsv'))
+/\ SND(TVIDi'.FIDj.Vcsf'.N3'.NZj'.Vcsv'.N4'.TS3')
+end role
+
+
+
+role session1(V:agent,F:agent,CS:agent,Pcs:public_key,Key_set_F_CS:(symmetric_key) set,Key_set_CS_F:(symmetric_key) set,Key_set_V_CS:(symmetric_key) set,Key_set_CS_V:(symmetric_key) set)
+def=
+	local
+		SND3,RCV3,SND2,RCV2,SND1,RCV1:channel(dy)
+	composition
+		role_CS(V,F,CS,Pcs,Key_set_F_CS,Key_set_CS_F,Key_set_V_CS,Key_set_CS_V,SND3,RCV3) /\ role_F(V,F,CS,Pcs,Key_set_F_CS,Key_set_CS_F,SND2,RCV2) /\ role_V(V,F,CS,Pcs,Key_set_V_CS,Key_set_CS_V,SND1,RCV1)
+end role
+
+role session2(V:agent,F:agent,CS:agent,Pcs:public_key,Key_set_F_CS:(symmetric_key) set,Key_set_CS_F:(symmetric_key) set,Key_set_V_CS:(symmetric_key) set,Key_set_CS_V:(symmetric_key) set)
+def=
+	local
+		SND3,RCV3,SND2,RCV2,SND1,RCV1:channel(dy)
+	composition
+		role_CS(V,F,CS,Pcs,Key_set_F_CS,Key_set_CS_F,Key_set_V_CS,Key_set_CS_V,SND3,RCV3) /\ role_F(V,F,CS,Pcs,Key_set_F_CS,Key_set_CS_F,SND2,RCV2) /\ role_V(V,F,CS,Pcs,Key_set_V_CS,Key_set_CS_V,SND1,RCV1)
+end role
+
+role session3(V:agent,F:agent,CS:agent,Pcs:public_key,Key_set_F_CS:(symmetric_key) set,Key_set_CS_F:(symmetric_key) set,Key_set_V_CS:(symmetric_key) set,Key_set_CS_V:(symmetric_key) set)
+def=
+	local
+		SND3,RCV3,SND2,RCV2,SND1,RCV1:channel(dy)
+	composition
+		role_CS(V,F,CS,Pcs,Key_set_F_CS,Key_set_CS_F,Key_set_V_CS,Key_set_CS_V,SND3,RCV3) /\ role_F(V,F,CS,Pcs,Key_set_F_CS,Key_set_CS_F,SND2,RCV2) /\ role_V(V,F,CS,Pcs,Key_set_V_CS,Key_set_CS_V,SND1,RCV1)
+end role
+
+role session4(V:agent,F:agent,CS:agent,Pcs:public_key,Key_set_F_CS:(symmetric_key) set,Key_set_CS_F:(symmetric_key) set,Key_set_V_CS:(symmetric_key) set,Key_set_CS_V:(symmetric_key) set)
+def=
+	local
+		SND3,RCV3,SND2,RCV2,SND1,RCV1:channel(dy)
+	composition
+		role_CS(V,F,CS,Pcs,Key_set_F_CS,Key_set_CS_F,Key_set_V_CS,Key_set_CS_V,SND3,RCV3) /\ role_F(V,F,CS,Pcs,Key_set_F_CS,Key_set_CS_F,SND2,RCV2) /\ role_V(V,F,CS,Pcs,Key_set_V_CS,Key_set_CS_V,SND1,RCV1)
+end role
+
+role environment()
+def=
+	const
+		vehicle:agent,hash_0:hash_func,const_1:public_key,cloud:agent,fog:agent,const_1:public_key,sec_1:protocol_id,sec_2:protocol_id,sec_3:protocol_id,sec_4:protocol_id,sec_5:protocol_id,auth_6:protocol_id,auth_7:protocol_id,auth_8:protocol_id,auth_9:protocol_id,auth_10:protocol_id,auth_11:protocol_id
+	intruder_knowledge = {vehicle,fog,cloud}
+	composition
+		session4(vehicle,fog,i,const_1,{},{},{},{}) /\ session3(vehicle,i,cloud,const_1,{},{},{},{}) /\ session2(i,fog,cloud,const_1,{},{},{},{}) /\ session1(vehicle,fog,cloud,const_1,{},{},{},{})
+end role
+
+goal
+	secrecy_of sec_1
+	secrecy_of sec_2
+	secrecy_of sec_3
+	secrecy_of sec_4
+	secrecy_of sec_5
+	authentication_on auth_6
+	authentication_on auth_7
+	authentication_on auth_8
+	authentication_on auth_9
+	authentication_on auth_10
+	authentication_on auth_11
+end goal
+
+environment()
